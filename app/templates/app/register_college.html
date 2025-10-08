@@ -1,0 +1,190 @@
+{% block content %}
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+  }
+
+  .register-wrapper {
+    max-width: 700px;
+    margin: 50px auto;
+    display: flex;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .register-sidebar {
+    background: #0d3559;
+    color: white;
+    padding: 50px 25px;
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .register-sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .register-sidebar a.button-link {
+    display: block;
+    width: 80%;
+    text-align: center;
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 14px 0;
+    border-radius: 8px;
+    background: #e63946;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+
+  .register-sidebar a.button-link:hover {
+    background: #b02735;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .register-form {
+    padding: 40px;
+    width: 65%;
+  }
+
+  .register-form h2 {
+    margin-bottom: 25px;
+    font-size: 22px;
+    color: #333;
+    font-weight: bold;
+  }
+
+  .form-group {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: #0d3559;
+    box-shadow: 0 0 5px rgba(13,53,89,0.4);
+    outline: none;
+  }
+
+  .btn-register {
+    width: 100%;
+    padding: 14px;
+    background: #e63946;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: all 0.3s ease;
+    text-align: center;
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  .btn-register:hover {
+    background: #b02735;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .messages {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .message {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .message.success { background-color: #2ecc71; color: white; }
+  .message.error { background-color: #e63946; color: white; }
+
+  @media (max-width: 768px) {
+    .register-wrapper {
+      flex-direction: column;
+    }
+    .register-sidebar, .register-form {
+      width: 100%;
+    }
+    .form-group {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="register-wrapper">
+  <div class="register-sidebar">
+    <h2>College Registration</h2>
+    <a href="{% url 'home' %}" class="button-link">Home</a>
+  </div>
+
+  <div class="register-form">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h2>Register Your College</h2>
+    <form method="post" action="{% url 'register_college' %}">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <input type="text" name="college_name" placeholder="College Name" required>
+        <input type="text" name="college_code" placeholder="College Code" required>
+      </div>
+
+      <div class="form-group">
+        <textarea name="address" placeholder="Address" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <input type="text" name="city" placeholder="City" required>
+        <input type="text" name="state" placeholder="State" required>
+      </div>
+
+      <div class="form-group">
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="text" name="phone" placeholder="Phone" required>
+      </div>
+
+      <button type="submit" class="btn-register">Register College</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

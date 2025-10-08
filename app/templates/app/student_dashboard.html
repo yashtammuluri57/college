@@ -1,0 +1,305 @@
+{% load static %}
+
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  .dashboard-wrapper {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 220px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 15px;
+  }
+
+  .sidebar h2 { text-align:center; margin-bottom:25px; font-size:20px; font-weight:700; }
+  .sidebar a {
+    font-size:14px;
+    padding:12px 15px;
+    margin:6px 0;
+    border-radius:8px;
+    color:#eee;
+    text-decoration:none;
+    display:block;
+    transition:0.3s;
+  }
+  .sidebar a:hover { background: rgba(255,255,255,0.1); transform: translateX(4px); }
+
+  .sidebar form button {
+    margin-top:auto;
+    padding:12px 15px;
+    border:none;
+    border-radius:8px;
+    background: linear-gradient(90deg,#ff6a00,#ee0979);
+    font-size:14px;
+    font-weight:600;
+    color:#fff;
+    cursor:pointer;
+    transition:0.3s;
+  }
+  .sidebar form button:hover { transform:scale(1.05); box-shadow:0 0 10px rgba(0,0,0,0.5); }
+
+  .main-content { flex:1; padding:20px; }
+
+  .dashboard-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(0,0,0,0.3);
+    border-radius:12px;
+    padding:15px 20px;
+    margin-bottom:20px;
+    backdrop-filter: blur(6px);
+    box-shadow:0px 4px 10px rgba(0,0,0,0.25);
+    flex-wrap:wrap;
+  }
+
+  .dashboard-header h2 { font-size:20px; margin:0; }
+  .dashboard-header p { font-size:13px; margin:3px 0 0; color:#ccc; }
+  .dashboard-header img {
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    border:2px solid #00f2fe;
+    object-fit:cover;
+    cursor:pointer;
+    transition: transform 0.3s, border 0.3s;
+  }
+  .dashboard-header img:hover { transform:scale(1.1); border:2px solid #ff6a00; }
+
+  .dashboard-header .profile-buttons button {
+    background: linear-gradient(90deg,#ff6a00,#ee0979);
+    border:none;
+    padding:6px 12px;
+    font-size:13px;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+    margin-left:8px;
+    color:#fff;
+    transition:0.3s;
+  }
+  .dashboard-header .profile-buttons button:hover { transform: scale(1.05); }
+
+  .posts-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:16px;
+  }
+
+  .card {
+    border-radius:12px;
+    background:rgba(0,0,0,0.25);
+    backdrop-filter: blur(6px);
+    box-shadow:0px 4px 10px rgba(0,0,0,0.2);
+    padding:14px;
+    text-align:center;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .card:hover { transform:translateY(-5px); box-shadow:0px 10px 20px rgba(0,0,0,0.35); }
+
+  .card h5 { font-size:14px; font-weight:600; margin-bottom:8px; color:#ffd700; }
+
+  .card img, .card video, .card audio {
+    border-radius:10px;
+    max-height:130px;
+    max-width:100%;
+    object-fit:cover;
+    margin-bottom:6px;
+  }
+
+  .post-info {
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    color:#ddd;
+    margin-top:5px;
+    flex-wrap:wrap;
+  }
+
+  .btn-done {
+    border-radius:8px;
+    padding:5px 12px;
+    font-size:12px;
+    font-weight:600;
+    background:linear-gradient(90deg,#00f260,#0575e6);
+    border:none;
+    color:#fff;
+    margin-top:6px;
+    cursor:pointer;
+  }
+  .btn-done:hover:not(:disabled) { transform:scale(1.05); opacity:0.9; }
+  .btn-done:disabled { background:#555; cursor:not-allowed; }
+
+  .share-links {
+    margin-top:8px;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+  }
+  .share-links a {
+    font-size:11px;
+    font-weight:600;
+    color:#00f2fe;
+    text-decoration:none;
+    transition:all 0.3s;
+  }
+  .share-links a:hover { color:#ff6a00; transform:scale(1.1); }
+</style>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>🚀 MySpace</h2>
+    <a href="#">🏠 Dashboard</a>
+    <a href="{% url 'my_posts' %}">📝 My Posts</a>
+    <a href="#">📊 Activities</a>
+    <form method="POST" action="{% url 'student_logout' %}">
+      {% csrf_token %}
+      <button type="submit">🚪 Logout</button>
+    </form>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="dashboard-header">
+      <div>
+        <h2>Hi, {{ request.user.first_name|default:request.user.username }} 🎉</h2>
+        <p>Welcome back, let’s learn & grow! 🌟</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        {% if request.user.studentprofile.profile_image %}
+          <img src="{{ request.user.studentprofile.profile_image.url }}" alt="Profile Image">
+        {% else %}
+          <img src="{% static 'default_profile.png' %}" alt="Profile Image">
+        {% endif %}
+        <div class="profile-buttons">
+          <form action="{% url 'upload_profile_image' %}" method="POST" enctype="multipart/form-data" style="display:inline;">
+            {% csrf_token %}
+            <input type="file" name="profile_image" accept="image/*" onchange="this.form.submit()" style="display:none;" id="uploadInput">
+            <button type="button" onclick="document.getElementById('uploadInput').click();">✏ Change Pic</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <div class="posts-grid">
+      {% for post in all_posts %}
+      <div class="card">
+        <h5>{{ post.title }}</h5>
+        {% if post.post_type == 'image' %}
+          <img src="{{ post.content.url }}" alt="{{ post.title }}">
+        {% elif post.post_type == 'video' %}
+          <video controls>
+            <source src="{{ post.content.url }}" type="video/mp4">
+          </video>
+        {% elif post.post_type == 'audio' %}
+          <audio controls>
+            <source src="{{ post.content.url }}" type="audio/mpeg">
+          </audio>
+        {% endif %}
+
+        <div class="post-info">
+          <span>📅 {{ post.created_at|date:"Y-m-d H:i" }}</span>
+          <span>👨‍🏫 {{ post.admin.username }}</span>
+        </div>
+
+        <!-- Share Links -->
+        <div class="share-links">
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ post.content.url|urlencode }}" 
+             target="_blank" class="share-btn" data-post-id="{{ post.id }}">Facebook</a>
+          <a href="https://twitter.com/intent/tweet?url={{ post.content.url|urlencode }}" 
+             target="_blank" class="share-btn" data-post-id="{{ post.id }}">Twitter</a>
+          <a href="https://api.whatsapp.com/send?text={{ post.content.url|urlencode }}" 
+             target="_blank" class="share-btn" data-post-id="{{ post.id }}">WhatsApp</a>
+        </div>
+
+        <!-- Mark Done -->
+        {% for reaction in reactions_dict.items %}
+          {% if reaction.0 == post.id %}
+            {% if reaction.1 == "Completed" %}
+              <button class="btn-done" disabled>✔ Completed</button>
+            {% else %}
+              <button class="btn-done" data-post-id="{{ post.id }}" {% if not reaction.1 == "Shared" %}disabled{% endif %}>Mark as Done</button>
+            {% endif %}
+          {% endif %}
+        {% empty %}
+          <button class="btn-done" data-post-id="{{ post.id }}" disabled>Mark as Done</button>
+        {% endfor %}
+      </div>
+      {% empty %}
+        <p>No posts yet. 🌸</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Handle share clicks
+    document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.addEventListener('click', function(){
+            const postId = this.dataset.postId;
+            fetch("{% url 'mark_shared' 0 %}".replace('0', postId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === "success") {
+                    // Enable the corresponding Mark Done button
+                    const doneBtn = document.querySelector('.btn-done[data-post-id="'+postId+'"]');
+                    if(doneBtn){
+                        doneBtn.disabled = false;
+                    }
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    });
+
+    // Handle Mark Done clicks
+    document.querySelectorAll('.btn-done').forEach(btn => {
+        btn.addEventListener('click', function(e){
+            e.preventDefault();
+            const postId = this.dataset.postId;
+            fetch("{% url 'mark_done' 0 %}".replace('0', postId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === "success") {
+                    this.textContent = "✔ Completed";
+                    this.disabled = true;
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    });
+});
+</script>
+{% endblock %}

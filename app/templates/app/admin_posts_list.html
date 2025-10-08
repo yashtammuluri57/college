@@ -1,0 +1,11 @@
+<h1>All Posts</h1>
+<ul>
+  {% for post in posts %}
+    <li>
+      <a href="{% url 'post_reactions_report' post.id %}">{{ post.title }}</a>
+      (Posted by: {{ post.admin.username }} on {{ post.created_at|date:"Y-m-d H:i" }})
+    </li>
+  {% empty %}
+    <li>No posts found.</li>
+  {% endfor %}
+</ul>

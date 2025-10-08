@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Post: {{ post.title }}</h1>
+
+<h2 style="color:green;">✅ Reacted Students</h2>
+<ul>
+    {% for student in reacted_students %}
+    <li>{{ student.username }} ({{ student.first_name }})</li>
+    {% empty %}
+    <li>No student has reacted yet.</li>
+    {% endfor %}
+</ul>
+
+<h2 style="color:red;">❌ Non-Reacted Students</h2>
+<ul>
+    {% for student in non_reacted_students %}
+    <li>{{ student.username }} ({{ student.first_name }})</li>
+    {% empty %}
+    <li>All students have reacted.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

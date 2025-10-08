@@ -1,0 +1,315 @@
+{% block content %}
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+  }
+
+  .register-wrapper {
+    max-width: 700px;
+    margin: 50px auto;
+    display: flex;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .register-sidebar {
+    background: #0d3559;
+    color: white;
+    padding: 50px 25px;
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .register-sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .register-sidebar a.button-link {
+    display: block;
+    width: 80%;
+    text-align: center;
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 14px 0;
+    border-radius: 8px;
+    background: #e63946;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+
+  .register-sidebar a.button-link:hover {
+    background: #b02735;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .register-form {
+    padding: 40px;
+    width: 65%;
+  }
+
+  .register-form h2 {
+    margin-bottom: 25px;
+    font-size: 22px;
+    color: #333;
+    font-weight: bold;
+  }
+
+  .form-group {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .form-group input,
+  .form-group select {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background: #fff;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: #0d3559;
+    box-shadow: 0 0 5px rgba(13,53,89,0.4);
+    outline: none;
+  }
+
+  .availability-msg {
+    font-size: 12px;
+    font-weight: normal;
+    margin-top: 3px;
+  }
+
+  .availability-msg.available {
+    color: green;
+  }
+
+  .availability-msg.taken {
+    color: red;
+  }
+
+  .btn-register {
+    width: 100%;
+    padding: 14px;
+    background: #e63946;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: all 0.3s ease;
+    text-align: center;
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  .btn-register:hover {
+    background: #b02735;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .btn-login-small {
+    width: auto;
+    padding: 10px 20px;
+    font-size: 14px;
+    margin-top: 10px;
+    display: inline-block;
+  }
+
+  .note {
+    margin-top: 20px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .messages {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .message {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .message.success {
+    background-color: #2ecc71;
+    color: white;
+  }
+
+  .message.error {
+    background-color: #e63946;
+    color: white;
+  }
+
+  .message.warning {
+    background-color: #f39c12;
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .register-wrapper {
+      flex-direction: column;
+    }
+    .register-sidebar, .register-form {
+      width: 100%;
+    }
+    .register-sidebar {
+      padding: 30px 20px;
+      text-align: center;
+    }
+    .form-group {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div class="register-wrapper">
+  <!-- Sidebar -->
+  <div class="register-sidebar">
+    <h2>Student Registration</h2>
+    <a href="{% url 'home' %}" class="button-link">Home</a>
+  </div>
+
+  <!-- Form -->
+  <div class="register-form">
+
+    <!-- Messages -->
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h2>Create Student Account</h2>
+    <form method="post" action="{% url 'register_student' %}">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <input type="text" name="first_name" placeholder="First Name" required>
+        <input type="text" name="last_name" placeholder="Last Name" required>
+      </div>
+
+      <div class="form-group">
+        <div style="flex:1; display:flex; flex-direction:column;">
+          <input type="email" name="email" id="email" placeholder="Email" required>
+          <span id="email-msg" class="availability-msg"></span>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column;">
+          <input type="text" name="mobile" id="mobile" placeholder="Mobile" required>
+          <span id="mobile-msg" class="availability-msg"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <input type="text" name="department" placeholder="Department" required>
+        <input type="text" name="group" placeholder="Group" required>
+      </div>
+
+      <div class="form-group">
+        <input type="text" name="year" placeholder="Year" required>
+        <div style="flex:1; display:flex; flex-direction:column;">
+          <input type="text" name="hallticket" id="hallticket" placeholder="Hall Ticket" required>
+          <span id="hallticket-msg" class="availability-msg"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <select name="college_code" required>
+          <option value="">Select College</option>
+          {% for college in colleges %}
+            <option value="{{ college.college_code }}">{{ college.college_name }} ({{ college.college_code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <input type="password" name="password1" placeholder="Password" required>
+        <input type="password" name="password2" placeholder="Confirm Password" required>
+      </div>
+
+      <button type="submit" class="btn-register">Register</button>
+    </form>
+
+    <div class="note">
+      Already have an account?
+      <a href="{% url 'student_login' %}" class="btn-register btn-login-small">Login</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function showMessage(id, text, available) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "availability-msg " + (available ? "available" : "taken");
+    setTimeout(() => {
+      el.textContent = "";
+      el.className = "availability-msg";
+    }, 3000);
+  }
+
+  document.getElementById("email").addEventListener("blur", function(){
+    const email = this.value;
+    if(email.length > 0){
+      fetch(`/check_email/?email=${email}`)
+      .then(res => res.json())
+      .then(data => {
+        showMessage("email-msg", data.available ? "Email available" : "Email already registered", data.available);
+      });
+    }
+  });
+
+  document.getElementById("hallticket").addEventListener("blur", function(){
+    const hallticket = this.value;
+    if(hallticket.length > 0){
+      fetch(`/check_hallticket/?hallticket=${hallticket}`)
+      .then(res => res.json())
+      .then(data => {
+        showMessage("hallticket-msg", data.available ? "Hallticket available" : "Hallticket already registered", data.available);
+      });
+    }
+  });
+
+  document.getElementById("mobile").addEventListener("blur", function(){
+    const mobile = this.value;
+    if(mobile.length > 0){
+      fetch(`/check_mobile/?mobile=${mobile}`)
+      .then(res => res.json())
+      .then(data => {
+        showMessage("mobile-msg", data.available ? "Mobile available" : "Mobile already registered", data.available);
+      });
+    }
+  });
+</script>
+
+{% endblock %}
